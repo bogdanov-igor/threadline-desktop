@@ -1,0 +1,9 @@
+node_modules/
+/threadline/
+/build/
+/dist/
+/.cache/
+src-tauri/target/
+src-tauri/binaries/
+src-tauri/gen/
+.DS_Store

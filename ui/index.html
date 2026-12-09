@@ -1,0 +1,117 @@
+<!doctype html>
+<!-- Экран окна, пока сервер запускается, и экран ошибки, если он не запустился. Остальное время в окне сам интерфейс Threadline. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Threadline</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #1b1d22;
+        --muted: #6b7180;
+        --accent: #3b7cf6;
+        --error: #c4372c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141518;
+          --fg: #e6e7ea;
+          --muted: #9298a5;
+          --accent: #4f8fff;
+          --error: #ef6b5f;
+        }
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font: 15px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        -webkit-user-select: none;
+        user-select: none;
+        cursor: default;
+      }
+      main {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 0 32px;
+        text-align: center;
+      }
+      .spinner {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 3px solid color-mix(in srgb, var(--accent) 25%, transparent);
+        border-top-color: var(--accent);
+        animation: spin 0.9s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      h1 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0;
+        max-width: 560px;
+        color: var(--muted);
+      }
+      .error h1 {
+        color: var(--error);
+      }
+      .log {
+        font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        -webkit-user-select: text;
+        user-select: text;
+        cursor: text;
+        word-break: break-all;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="starting">
+      <div class="spinner" aria-hidden="true"></div>
+      <h1 id="title"></h1>
+      <p id="note"></p>
+    </main>
+    <main id="failed" class="error" hidden>
+      <h1 id="error-title"></h1>
+      <p id="error-text"></p>
+      <p id="error-log" class="log"></p>
+      <p id="error-hint"></p>
+    </main>
+    <script>
+      const ru = (navigator.language || '').toLowerCase().startsWith('ru');
+      document.documentElement.lang = ru ? 'ru' : 'en';
+      document.getElementById('title').textContent = ru ? 'Запуск…' : 'Starting…';
+      document.getElementById('note').textContent = ru
+        ? 'Первый запуск распаковывает файлы и создаёт базу: это несколько секунд.'
+        : 'The first start unpacks files and creates the database: a few seconds.';
+      // Вызывает оболочка окна (src-tauri/src/main.rs), если сервер не запустился.
+      window.threadlineError = (title, text, log) => {
+        document.getElementById('starting').hidden = true;
+        document.getElementById('failed').hidden = false;
+        document.getElementById('error-title').textContent = title;
+        document.getElementById('error-text').textContent = text;
+        document.getElementById('error-log').textContent = log;
+        document.getElementById('error-hint').textContent = ru
+          ? 'Закройте приложение и откройте снова. Если не помогло, в журнале сказано, что случилось.'
+          : 'Quit the app and open it again. If that does not help, the log says what happened.';
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "name": "threadline-desktop",
+  "version": "0.3.0",
+  "description": "Threadline on your own computer: an app with its own window, the local server inside, masks and roles off",
+  "homepage": "https://github.com/bogdanov-igor/threadline-desktop#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bogdanov-igor/threadline-desktop.git"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "author": "Igor Bogdanov",
+  "contributors": [
+    "Aleksandr Ivanov"
+  ],
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "threadline": {
+    "repository": "https://github.com/bogdanov-igor/threadline.git",
+    "ref": "5a97e2f"
+  },
+  "scripts": {
+    "fetch": "node scripts/fetch-threadline.mjs",
+    "server": "node scripts/build.mjs",
+    "app": "node scripts/build.mjs && cargo tauri build",
+    "icons": "node scripts/icon.mjs && cargo tauri icon build/icon-1024.png -o src-tauri/icons"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "postject": "1.0.0-alpha.6"
+  }
+}
