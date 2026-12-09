@@ -2,7 +2,7 @@
 // Оболочка выбирает порт на 127.0.0.1 и папку данных, запускает сервер, пока он стартует, показывает «Запуск…»
 // (ui/index.html), а когда /api/health отвечает, открывает в окне сам интерфейс. Выход из приложения закрывает
 // stdin сервера: сервер сам закрывает базу и снимает блокировку, оболочка ждёт его до 10 секунд.
-// Ссылки на другие сайты открываются в браузере по умолчанию, а не в окне.
+// Ссылки на другие сайты открываются в браузере по умолчанию, а не в окне. Обновления — в update.rs.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -20,6 +20,8 @@ use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::webview::{DownloadEvent, NewWindowResponse};
 use tauri::{AppHandle, Manager, RunEvent, Theme, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_opener::OpenerExt;
+
+mod update;
 
 const MAIN: &str = "main";
 /// Сколько ждать первого ответа сервера: первый запуск распаковывает файлы и создаёт базу.
@@ -369,6 +371,7 @@ fn build_menu(app: &AppHandle, l: Lang) -> tauri::Result<Menu<tauri::Wry>> {
             ..Default::default()
         }),
     )?;
+    let updates = MenuItem::with_id(app, "updates", tr(l, "Проверить обновления…", "Check for Updates…"), true, None::<&str>)?;
     let browser = MenuItem::with_id(app, "browser", tr(l, "Открыть в браузере", "Open in Browser"), true, Some("CmdOrCtrl+Shift+B"))?;
     let data = MenuItem::with_id(app, "data", tr(l, "Папка данных", "Data Folder"), true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", tr(l, "Выйти", "Quit Threadline"), true, Some("CmdOrCtrl+Q"))?;
@@ -381,6 +384,7 @@ fn build_menu(app: &AppHandle, l: Lang) -> tauri::Result<Menu<tauri::Wry>> {
             true,
             &[
                 &about,
+                &updates,
                 &sep()?,
                 &browser,
                 &data,
@@ -393,7 +397,7 @@ fn build_menu(app: &AppHandle, l: Lang) -> tauri::Result<Menu<tauri::Wry>> {
             ],
         )?
     } else {
-        Submenu::with_items(app, tr(l, "Файл", "File"), true, &[&browser, &data, &sep()?, &about, &sep()?, &quit])?
+        Submenu::with_items(app, tr(l, "Файл", "File"), true, &[&browser, &data, &sep()?, &about, &updates, &sep()?, &quit])?
     };
     // Правка нужна macOS: без неё в окне не работают Cmd+C, Cmd+V и Cmd+A.
     let edit = Submenu::with_items(
@@ -434,6 +438,7 @@ fn on_menu(app: &AppHandle, id: &str) {
             let _ = ensure_private_dir(&s.data);
             let _ = app.opener().open_path(s.data.to_string_lossy(), None::<&str>);
         }
+        "updates" => update::check_now(app),
         "quit" => app.exit(0),
         _ => {}
     }
@@ -448,6 +453,8 @@ fn main() {
         // Второй запуск не открывает второе окно, а показывает первое.
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| show_main(app)))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(shared.clone())
         .setup(move |app| {
             let handle = app.handle().clone();
@@ -459,6 +466,7 @@ fn main() {
                 Ok(url) => {
                     *s.url.lock().unwrap() = Some(url.clone());
                     let _ = window.navigate(url.clone());
+                    update::watch(window.app_handle().clone());
                     follow_theme(window, url);
                 }
                 Err(message) => {

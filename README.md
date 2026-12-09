@@ -89,6 +89,7 @@ mode `0600`.
 | Menu item | What it does |
 |---|---|
 | About Threadline | version and licence |
+| Check for Updates… | looks for a new version right now, see [Updates](#updates) |
 | Open in Browser | the same interface at `http://127.0.0.1:<port>/` in your default browser; there it can also be installed as an app (PWA) |
 | Data Folder | opens the data folder in Finder, Explorer or the file manager |
 | Quit Threadline | stops the server and closes the app, `Cmd+Q` or `Ctrl+Q` |
@@ -109,6 +110,23 @@ closing the window quits too. On macOS, closing the window keeps the app in the
 Dock, as usual; click the icon to bring the window back. The server stops with
 the app: it closes the database and releases the data folder. If the window
 crashes, the server notices its input closed and stops by itself.
+
+## Updates
+
+The app checks for a new version by itself: a few seconds after it starts and
+then while it stays open, at most once every six hours. Threadline → Check for
+Updates… checks right away. When there is a new version, a small window says
+which one and what is new, with «Update and Relaunch» and «Later». The update
+downloads with progress in the window and on the Dock icon and is checked
+against its signature; then the app stops the server, replaces itself and
+starts again. The data folder stays as it is. Without a network the automatic
+check stays silent and tries again next time; the check from the menu says
+what went wrong.
+
+The app asks only GitHub: it downloads `latest.json` from the latest release of
+this repository, and nothing from the data folder is sent. An app started
+straight from the disk image cannot replace itself: drag it to Applications
+first.
 
 ## Where things are
 
@@ -177,6 +195,10 @@ node scripts/build.mjs                # the server for all four systems: dist/ a
 cargo tauri build                     # the app for this system: src-tauri/target/release/bundle/
 ```
 
+`cargo tauri build` also packs the update archive and signs it, and for that it
+needs the updater key (see [Releases](#releases)). Without the key,
+`cargo tauri build --no-sign` builds the app with no signatures.
+
 `build.mjs` builds the interface and the server from the threadline sources
 with masks off, packs the files the server reads at run time into one archive,
 downloads the official Node.js 24 builds from nodejs.org once into `.cache/`,
@@ -211,9 +233,9 @@ hardened runtime and `src-tauri/entitlements.plist` (JIT and unsigned
 executable memory, which Node needs), then notarizes and staples, when the
 variables are set:
 
-Releases are built this way: signing during the build, notarization and the
-staple with the notarytool profile from the keychain, so no password sits in
-environment variables.
+By hand, the way the [release script](#releases) does it: signing during the
+build, notarization and the staple with the notarytool profile from the
+keychain, so no password sits in environment variables.
 
 ```sh
 export APPLE_SIGNING_IDENTITY="Developer ID Application: <Name> (<TEAMID>)"
@@ -245,12 +267,44 @@ A bare executable cannot carry a stapled ticket; macOS checks it online on the
 first start. Windows signing (signtool) comes with the Windows build: the Node
 signature inside is no longer valid after the server is injected.
 
+## Releases
+
+`scripts/release-macos.sh` builds a release from start to end: the server, the
+app and the `.dmg` signed with the Developer ID certificate, notarization and
+the staple for both with the notarytool profile, the update archive made from
+the stapled app and signed with the updater key, and `latest.json`. It
+publishes nothing: at the end it prints the `gh release create` command with
+the four files.
+
+```sh
+export APPLE_SIGNING_IDENTITY="Developer ID Application: <Name> (<TEAMID>)"
+scripts/release-macos.sh notes.txt notes.ru.txt   # «What's new» for the update window, English and Russian
+```
+
+The files land in `dist/v<version>/`. `latest.json` goes into the same release
+as the `.dmg`; installed copies read it at
+`releases/latest/download/latest.json`, so the release has to be the latest one.
+
+**The updater key.** Updates are signed with a key of their own, not with the
+Apple certificate. Its public half is `plugins.updater.pubkey` in
+`src-tauri/tauri.conf.json`; the private half lives outside the repository, in
+`~/.tauri/threadline-updater.key` (another place: `TAURI_SIGNING_PRIVATE_KEY_PATH`).
+A new key for a fork: `cargo tauri signer generate -w ~/.tauri/threadline-updater.key`,
+then the contents of the `.pub` file go into `pubkey`. If the key has a
+password, keep it in the keychain,
+`security add-generic-password -a "$USER" -s threadline-updater -w`, and the
+script takes it from there.
+
+**Back the key up**, for example in a password manager. Installed copies accept
+only updates signed with this key: with the key lost, they cannot be updated
+any more, and everyone has to download the next version by hand.
+
 ## Repository layout
 
 ```text
 src/            the server's entry: data folders, unpacking the cache, local mode
-scripts/        build.mjs, fetch-threadline.mjs, icon.mjs, macOS signing and notarization
-src-tauri/      the window: Rust, Tauri 2, menu, single instance, the server as a sidecar
+scripts/        build.mjs, fetch-threadline.mjs, icon.mjs, macOS signing, notarization and the release
+src-tauri/      the window: Rust, Tauri 2, menu, single instance, updates, the server as a sidecar
 ui/             the «Starting…» and error screens of the window
 docs/assets/    the pictures of this page
 ```

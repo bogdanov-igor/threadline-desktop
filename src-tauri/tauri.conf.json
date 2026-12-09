@@ -33,6 +33,7 @@
     "externalBin": [
       "binaries/threadline-server"
     ],
+    "createUpdaterArtifacts": true,
     "macOS": {
       "minimumSystemVersion": "13.5",
       "hardenedRuntime": true,
@@ -51,6 +52,14 @@
       "deb": {
         "section": "devel"
       }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMyOTZENzU4NUQ3ODA0MEYKUldRUEJIaGRXTmVXd3NCelZCY3o3aWw3em9kUml4SUsyTHZ3UjhYc3piVHJpMm9yVnp0bytrSTQK",
+      "endpoints": [
+        "https://github.com/bogdanov-igor/threadline-desktop/releases/latest/download/latest.json"
+      ]
     }
   }
 }
