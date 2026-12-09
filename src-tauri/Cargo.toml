@@ -1,6 +1,6 @@
 [package]
 name = "threadline-desktop"
-version = "0.3.5"
+version = "0.3.6"
 description = "Threadline: окно приложения и локальный сервер внутри"
 authors = ["Igor Bogdanov", "Aleksandr Ivanov"]
 license = "PolyForm-Noncommercial-1.0.0"

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/badges/version.svg" alt="версия 0.3.5">
+  <img src="docs/assets/badges/version.svg" alt="версия 0.3.6">
   <img src="docs/assets/badges/license.svg" alt="лицензия: PolyForm Noncommercial">
   <img src="docs/assets/badges/app.ru.svg" alt="приложение для macOS, следом Windows и Linux">
   <img src="docs/assets/badges/masks.ru.svg" alt="маски выключены">
@@ -151,9 +151,9 @@ Threadline только читает: в Loki и Grafana уходят тольк
 Сервер — ещё и отдельная программа, по файлу на систему, для терминала:
 
 ```sh
-./threadline-0.3.5-darwin-arm64                  # 8080 или следующий свободный порт, откроет браузер
-./threadline-0.3.5-darwin-arm64 --port 8085 --no-open
-./threadline-0.3.5-darwin-arm64 --data ~/threadline-work
+./threadline-0.3.6-darwin-arm64                  # 8080 или следующий свободный порт, откроет браузер
+./threadline-0.3.6-darwin-arm64 --port 8085 --no-open
+./threadline-0.3.6-darwin-arm64 --data ~/threadline-work
 ```
 
 По умолчанию у неё та же папка данных, что у приложения, остановка — `Ctrl+C`,
