@@ -18,7 +18,7 @@ use std::time::{Duration, Instant};
 
 use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::webview::{DownloadEvent, NewWindowResponse};
-use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Manager, RunEvent, Theme, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_opener::OpenerExt;
 
 const MAIN: &str = "main";
@@ -330,6 +330,30 @@ fn build_window(app: &AppHandle, s: Arc<Shared>) -> tauri::Result<WebviewWindow>
         .build()
 }
 
+// ---------- Тема заголовка окна ----------
+
+/// Заголовок окна в теме интерфейса, а не системы. Выбор темы интерфейс пишет в cookie threadline.theme
+/// (light, dark или system); окно читает её раз в секунду. Нет cookie или system — заголовок как в системе.
+/// Читать cookie в главном потоке нельзя (на Windows это блокирует окно), поэтому отдельный поток.
+fn follow_theme(window: WebviewWindow, url: Url) {
+    let mut last: Option<Option<Theme>> = None;
+    loop {
+        let Ok(cookies) = window.cookies_for_url(url.clone()) else { return };
+        let theme = match cookies.iter().find(|c| c.name() == "threadline.theme").map(|c| c.value().to_string()).as_deref() {
+            Some("dark") => Some(Theme::Dark),
+            Some("light") => Some(Theme::Light),
+            _ => None,
+        };
+        if last != Some(theme) {
+            if window.set_theme(theme).is_err() {
+                return;
+            }
+            last = Some(theme);
+        }
+        thread::sleep(Duration::from_secs(1));
+    }
+}
+
 // ---------- Меню ----------
 
 fn build_menu(app: &AppHandle, l: Lang) -> tauri::Result<Menu<tauri::Wry>> {
@@ -434,7 +458,8 @@ fn main() {
             thread::spawn(move || match start_server(&s) {
                 Ok(url) => {
                     *s.url.lock().unwrap() = Some(url.clone());
-                    let _ = window.navigate(url);
+                    let _ = window.navigate(url.clone());
+                    follow_theme(window, url);
                 }
                 Err(message) => {
                     // Экран «Запуск…» мог ещё не загрузиться: ошибка показывается, когда в нём есть обработчик.
