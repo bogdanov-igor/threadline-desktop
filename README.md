@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/badges/version.svg" alt="version 0.3.1">
+  <img src="docs/assets/badges/version.svg" alt="version 0.3.2">
   <img src="docs/assets/badges/license.svg" alt="licence: PolyForm Noncommercial">
   <img src="docs/assets/badges/app.svg" alt="app for macOS, Windows and Linux next">
   <img src="docs/assets/badges/masks.svg" alt="masks off">
@@ -135,9 +135,9 @@ deleted at any time.
 The server is also a program of its own, one file per system, for a terminal:
 
 ```sh
-./threadline-0.3.1-darwin-arm64                  # 8080 or the next free port, opens the browser
-./threadline-0.3.1-darwin-arm64 --port 8085 --no-open
-./threadline-0.3.1-darwin-arm64 --data ~/threadline-work
+./threadline-0.3.2-darwin-arm64                  # 8080 or the next free port, opens the browser
+./threadline-0.3.2-darwin-arm64 --port 8085 --no-open
+./threadline-0.3.2-darwin-arm64 --data ~/threadline-work
 ```
 
 It uses the same data folder as the app by default, `Ctrl+C` stops it, and a
