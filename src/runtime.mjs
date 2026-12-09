@@ -5,7 +5,7 @@
 // файле указывают на globalThis.__threadlineRoot, который ставится здесь. Поэтому всё синхронно.
 
 import { createHash, randomBytes } from 'node:crypto';
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { getAsset, getRawAsset, isSea } from 'node:sea';
 import { gunzipSync } from 'node:zlib';
@@ -13,6 +13,9 @@ import { cacheDir } from './places.mjs';
 
 const MAGIC = 'TLRT1\n';
 const MARK = '.threadline-runtime';
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Папка другой версии, которую не запускали столько дней, удаляется: она осталась от прошлых версий. */
+const STALE_DAYS = 7;
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
 /** Опись и архив из ресурсов исполняемого файла. null — запуск не из него, а собранного файла через node. */
@@ -102,11 +105,54 @@ export function ensureRuntime(manifest, archive, root = join(cacheDir(), 'runtim
   return { dir, extracted: true };
 }
 
+/**
+ * Уборка кэша после запуска. Метка своей папки обновляется при каждом запуске, поэтому её время — последний запуск
+ * этой версии. Папки других версий, которые не запускали STALE_DAYS дней, удаляются: после обновления старая версия
+ * уходит через неделю, а сервер старой версии, запущенный рядом прямо сейчас, свою папку не теряет. Брошенные
+ * .tmp-* и .broken-* старше суток тоже удаляются. Ошибки уборки запуск не останавливают.
+ */
+export function pruneRuntimes(root, keep, now = Date.now()) {
+  const removed = [];
+  try {
+    utimesSync(join(keep, MARK), new Date(now), new Date(now));
+  } catch {}
+  let names;
+  try {
+    names = readdirSync(root);
+  } catch {
+    return removed;
+  }
+  for (const name of names) {
+    const dir = join(root, name);
+    if (dir === keep) continue;
+    try {
+      const leftover = name.startsWith('.tmp-') || name.includes('.broken-');
+      const at = leftover ? statSync(dir).mtimeMs : statSync(join(dir, MARK)).mtimeMs;
+      if (now - at < (leftover ? DAY_MS : STALE_DAYS * DAY_MS)) continue;
+    } catch {
+      // Папка без метки: распаковка не дошла до конца. Ждём сутки по времени самой папки, вдруг она идёт сейчас.
+      try {
+        if (now - statSync(dir).mtimeMs < DAY_MS) continue;
+      } catch {
+        continue;
+      }
+    }
+    try {
+      rmSync(dir, { recursive: true, force: true });
+      removed.push(name);
+    } catch {}
+  }
+  return removed;
+}
+
 function resolveRoot() {
   const sea = embedded();
   // Собранный файл, запущенный через node: файлы среды лежат рядом с ним, в папке runtime.
   if (!sea) return { dir: join(__dirname, 'runtime'), extracted: false };
-  return ensureRuntime(sea.manifest, sea.archive);
+  const root = join(cacheDir(), 'runtime');
+  const found = ensureRuntime(sea.manifest, sea.archive, root);
+  pruneRuntimes(root, found.dir);
+  return found;
 }
 
 export const runtime = resolveRoot();
