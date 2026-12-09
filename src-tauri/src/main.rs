@@ -211,7 +211,7 @@ fn start_server(s: &Shared) -> Result<Url, String> {
                     }
                 }
                 if started.elapsed() > START_LIMIT {
-                    return Err(tr(l, "Сервер не ответил за 90 секунд", "The server did not answer in 90 seconds").to_string());
+                    return Err(tr(l, "Сервер не ответил за 90 секунд", "The server did not answer within 90 seconds").to_string());
                 }
                 thread::sleep(Duration::from_millis(150));
             }

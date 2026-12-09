@@ -18,8 +18,8 @@
 
 This is [Threadline](https://github.com/bogdanov-igor/threadline) as an app.
 You download one file, open it, and get Threadline in its own window: the demo
-project Demo Pay on first start, your own Loki or Grafana connected on one
-page, no Docker, no Node.js, no PostgreSQL, no sign-in.
+project Demo Pay on first start and your own Loki or Grafana connected on one
+page, without Docker, Node.js, PostgreSQL or sign-in.
 
 Inside is the same local mode that `pnpm local` runs in the main repository,
 packed with Node.js 24 into one executable, and a small window around it built
@@ -45,7 +45,7 @@ links. It is in the main repository, see
 A company that wants Threadline writes to us:
 [Commercial use](https://github.com/bogdanov-igor/threadline#commercial-use).
 
-Masks can be switched off only in this build. The server has no setting,
+Only this build can switch masks off. The server has no setting,
 variable or command-line flag for it: see [How masks are off](#how-masks-are-off).
 
 ## Download and run
@@ -59,7 +59,7 @@ builds for both.
    open it and drag Threadline to Applications.
 2. Open Threadline. The first start unpacks the interface and the database
    engine and creates the data folder with the demo: a few seconds, with
-   «Starting…» in the window. Later starts take about a second.
+   "Starting…" in the window. Later starts take about a second.
 3. Search. Try `4111111234557893`, `07700 900001` or
    `0192f0a1-7b2c-7d3e-8f40-5a6b7c8d9e0f`, or click an example under the search
    bar. The card number comes back in full: masks are off.
@@ -72,17 +72,17 @@ Node.js and the database engine.
 
 ## Connect your Loki or Grafana
 
-Open «Connect a storage» in the menu of the interface (`/admin/storages`):
+Open "Connect a storage" in the menu of the interface (`/admin/storages`):
 Loki directly or through Grafana, with a token or with a login and password.
-«Check», then «Save», no restart. Then create a project and an environment on
+"Check", then "Save", no restart. Then create a project and an environment on
 the project pages, with your application's labels and record format. The
 format is described in
 [config/README.md](https://github.com/bogdanov-igor/threadline/blob/main/config/README.md)
 of the main repository, section «Формат записей».
 
-Threadline only reads: it sends Loki and Grafana GET requests, a Viewer token
-is enough. Tokens and passwords stay in `storages.json` in the data folder,
-mode `0600`.
+Threadline only reads: it sends Loki and Grafana nothing but GET requests, so
+a Viewer token is enough. Tokens and passwords stay in `storages.json` in the
+data folder, mode `0600`.
 
 ## The window and its menu
 
@@ -94,7 +94,7 @@ mode `0600`.
 | Data Folder | opens the data folder in Finder, Explorer or the file manager |
 | Quit Threadline | stops the server and closes the app, `Cmd+Q` or `Ctrl+Q` |
 
-Links to other sites, such as «Open in Grafana», open in your default browser,
+Links to other sites, such as "Open in Grafana", open in your default browser,
 not in the window. Downloads, such as the CSV of the summary page, go to your
 Downloads folder. The menu speaks Russian or English, after the system
 language; the interface has its own switch.
@@ -116,7 +116,7 @@ crashes, the server notices its input closed and stops by itself.
 The app checks for a new version by itself: a few seconds after it starts and
 then while it stays open, at most once every six hours. Threadline → Check for
 Updates… checks right away. When there is a new version, a small window says
-which one and what is new, with «Update and Relaunch» and «Later». The update
+which one and what is new, with "Update and Relaunch" and "Later". The update
 downloads with progress in the window and on the Dock icon and is checked
 against its signature; then the app stops the server, replaces itself and
 starts again. The data folder stays as it is. Without a network the automatic
@@ -177,7 +177,7 @@ This repository's build replaces `build-flags.ts` with `MASKS_ON = false` while
 it bundles the server (esbuild) and the interface (Vite), and stops if the
 replacement did not happen. Nothing at run time can turn masks back on or off:
 there is nothing to set. The server says `masksOff: true` in `/api/auth/me`, and
-the interface hides the «Masking» section of the project settings; its address
+the interface hides the "Masking" section of the project settings; its address
 shows a short note instead.
 
 ## Build from source
@@ -217,8 +217,8 @@ redraws the icons from the threadline mark.
 
 ## Signing and notarization (macOS)
 
-Nothing is signed by default: the build signs the server ad hoc so that it
-runs on this Mac. For copies others can open, once:
+By default nothing gets a real signature: the build signs the server ad hoc
+so that it runs on this Mac. For copies others can open, once:
 
 1. Create a **Developer ID Application** certificate (Xcode → Settings →
    Accounts → Manage Certificates, or developer.apple.com) and keep it in your
@@ -230,8 +230,8 @@ runs on this Mac. For copies others can open, once:
 
 **The app.** Tauri signs `Threadline.app` and the server inside it with the
 hardened runtime and `src-tauri/entitlements.plist` (JIT and unsigned
-executable memory, which Node needs), then notarizes and staples, when the
-variables are set:
+executable memory, which Node needs). Notarization and the staple come next,
+by hand or from Tauri.
 
 By hand, the way the [release script](#releases) does it: signing during the
 build, notarization and the staple with the notarytool profile from the
