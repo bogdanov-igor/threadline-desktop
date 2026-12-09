@@ -64,9 +64,8 @@ builds for both.
    `0192f0a1-7b2c-7d3e-8f40-5a6b7c8d9e0f`, or click an example under the search
    bar. The card number comes back in full: masks are off.
 
-Until the app is signed and notarized, macOS refuses to open a downloaded copy:
-open it once with right click → Open, or run
-`xattr -dr com.apple.quarantine /Applications/Threadline.app`.
+The app is signed with a Developer ID certificate and notarized by Apple: a
+downloaded copy opens right away, with no warnings.
 
 The `.dmg` is about 55 MB, the app on disk about 142 MB, almost all of it
 Node.js and the database engine.
@@ -211,6 +210,21 @@ runs on this Mac. For copies others can open, once:
 hardened runtime and `src-tauri/entitlements.plist` (JIT and unsigned
 executable memory, which Node needs), then notarizes and staples, when the
 variables are set:
+
+Releases are built this way: signing during the build, notarization and the
+staple with the notarytool profile from the keychain, so no password sits in
+environment variables.
+
+```sh
+export APPLE_SIGNING_IDENTITY="Developer ID Application: <Name> (<TEAMID>)"
+cargo tauri build
+D=src-tauri/target/release/bundle/dmg/Threadline_<version>_aarch64.dmg
+xcrun notarytool submit "$D" --keychain-profile threadline-notary --wait
+xcrun stapler staple "$D"
+xcrun stapler staple src-tauri/target/release/bundle/macos/Threadline.app
+```
+
+Or let Tauri do all of it when the variables are set:
 
 ```sh
 export APPLE_SIGNING_IDENTITY="Developer ID Application: <Name> (<TEAMID>)"

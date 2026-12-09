@@ -64,9 +64,8 @@
    `0192f0a1-7b2c-7d3e-8f40-5a6b7c8d9e0f`, или нажмите пример под строкой
    поиска. Номер карты приходит целиком: маски выключены.
 
-Пока приложение не подписано и не заверено, скачанную копию macOS открыть не
-даст: откройте её один раз через правый щелчок → «Открыть» или выполните
-`xattr -dr com.apple.quarantine /Applications/Threadline.app`.
+Приложение подписано сертификатом Developer ID и заверено Apple: скачанная копия
+открывается сразу, без предупреждений.
 
 `.dmg` весит около 55 МБ, приложение на диске около 142 МБ, почти всё это
 Node.js и движок базы.
@@ -208,6 +207,20 @@ threadline из любой папки, в том числе из рабочей 
 runtime и правами из `src-tauri/entitlements.plist` (JIT и неподписанная
 исполняемая память, без них Node не работает), затем заверяет и прикрепляет
 печать, если заданы переменные:
+
+Так собираются выпуски: подпись при сборке, заверение и печать — профилем
+notarytool из связки ключей, без пароля в переменных окружения.
+
+```sh
+export APPLE_SIGNING_IDENTITY="Developer ID Application: <Имя> (<TEAMID>)"
+cargo tauri build
+D=src-tauri/target/release/bundle/dmg/Threadline_<версия>_aarch64.dmg
+xcrun notarytool submit "$D" --keychain-profile threadline-notary --wait
+xcrun stapler staple "$D"
+xcrun stapler staple src-tauri/target/release/bundle/macos/Threadline.app
+```
+
+Или всё силами Tauri, если заданы переменные:
 
 ```sh
 export APPLE_SIGNING_IDENTITY="Developer ID Application: <Имя> (<TEAMID>)"
