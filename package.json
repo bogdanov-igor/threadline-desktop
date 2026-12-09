@@ -19,7 +19,7 @@
   },
   "threadline": {
     "repository": "https://github.com/bogdanov-igor/threadline.git",
-    "ref": "5a97e2f"
+    "ref": "fbb0bfb"
   },
   "scripts": {
     "fetch": "node scripts/fetch-threadline.mjs",

@@ -159,7 +159,9 @@ import going through the gate.
 This repository's build replaces `build-flags.ts` with `MASKS_ON = false` while
 it bundles the server (esbuild) and the interface (Vite), and stops if the
 replacement did not happen. Nothing at run time can turn masks back on or off:
-there is nothing to set.
+there is nothing to set. The server says `masksOff: true` in `/api/auth/me`, and
+the interface hides the «Masking» section of the project settings; its address
+shows a short note instead.
 
 ## Build from source
 
