@@ -1,6 +1,6 @@
 {
   "name": "threadline-desktop",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Threadline on your own computer: an app with its own window, the local server inside, masks and roles off",
   "homepage": "https://github.com/bogdanov-igor/threadline-desktop#readme",
   "repository": {
@@ -19,10 +19,10 @@
   },
   "threadline": {
     "repository": "https://github.com/bogdanov-igor/threadline.git",
-    "ref": "fbb0bfb"
+    "ref": "v0.3.1"
   },
   "scripts": {
-    "fetch": "node scripts/fetch-threadline.mjs",
+    "source": "node scripts/fetch-threadline.mjs",
     "server": "node scripts/build.mjs",
     "app": "node scripts/build.mjs && cargo tauri build",
     "icons": "node scripts/icon.mjs && cargo tauri icon build/icon-1024.png -o src-tauri/icons"
