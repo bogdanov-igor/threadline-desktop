@@ -131,7 +131,7 @@ fn check(app: &AppHandle, manual: bool) {
                     tr(
                         l,
                         "Сервер обновлений не ответил или ответил ошибкой. Проверьте подключение к интернету и попробуйте позже.",
-                        "The update server did not answer or answered with an error. Check your internet connection and try again later."
+                        "The update server did not respond or returned an error. Check your internet connection and try again later."
                     )
                 );
                 say(app, MessageDialogKind::Warning, tr(l, "Не удалось проверить обновления", "Could not check for updates"), &text);
